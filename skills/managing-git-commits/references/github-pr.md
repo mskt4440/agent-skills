@@ -1,6 +1,6 @@
 # Opening a GitHub PR
 
-Read this only when step 5 targets a GitHub repository. The approval prompt has already shown the exact title, body, and target branch; this file covers how to write them and how to pass them to `gh` unchanged.
+Read this when the delivery targets a GitHub repository, before drafting the approval prompt: the title and body shown for approval are written in the format defined below, and step 5 then passes them to `gh` unchanged.
 
 ## Title and body
 
