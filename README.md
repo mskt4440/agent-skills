@@ -1,1 +1,53 @@
 # agent-skills
+
+Self-authored Agent Skills for Claude Code and Codex.
+
+English | [日本語](README.ja.md)
+
+## Prerequisites
+
+- Claude Code or Codex.
+- [apm](https://github.com/microsoft/apm) to install the skills.
+- Some skills need other CLIs at run time.
+  See each `SKILL.md` for details.
+
+## Deployment
+
+Each skill is installed by apm as a dependency on its directory under `skills/`.
+Add one entry per skill to the apm manifest and install it:
+
+```yaml
+dependencies:
+  apm:
+    - git: mskt4440/agent-skills
+      path: skills/<name>
+      ref: main
+```
+
+```bash
+apm install -g
+```
+
+The apm lockfile pins each skill to a commit, so a change merged to `main` reaches the clients only after `apm update -g --yes` is run for the agent-skills packages and the regenerated lockfile is committed.
+
+## Constraints
+
+- Do not edit a deployed copy directly.
+  An edit there makes its files diverge from the hashes that the apm lockfile records.
+
+## Development
+
+After changing a skill that has `tests/`, run its tests and lint:
+
+```bash
+python3 -m unittest discover -s skills/<name>/tests
+uvx ruff check skills/<name>/scripts skills/<name>/tests
+```
+
+## License
+
+[MIT](LICENSE).
+Vendored upstream files keep their own licenses:
+
+- `skills/using-ctx7/references/context7-cli/`: MIT, from [upstash/context7]( https://github.com/upstash/context7 ).
+- `skills/writing-japanese-tech-docs/references/upstream.md` and `skills/writing-with-cognitive-rhythm/references/upstream.md`: Unlicense, from public gists by k16shikano.
