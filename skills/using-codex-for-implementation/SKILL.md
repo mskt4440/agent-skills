@@ -54,7 +54,7 @@ If the conditions do not hold, implement directly instead.
 4. Implement: Invoke Codex as described in Invocation. Codex does not commit.
 5. Review: See Review.
 6. Send back: For blocking findings, resume the same thread with `--resume-last` and a follow-up brief that names each finding and its Done-when criterion. Allow at most 2 follow-up rounds; if blocking findings remain after the second, stop and escalate to the operator with the remaining findings.
-7. Commit: After the operator approves the final diff, commit with the `managing-git-commits` skill. Commit, push, and MR creation each need their own approval.
+7. Commit: After the operator approves the final diff, deliver it with the `managing-git-delivery` skill. Its delivery mode decides whether commit, push, and MR/PR creation need a further confirmation: none on a feature branch, and one y/n for the cases that skill lists.
 
 ### Reverse flow
 
