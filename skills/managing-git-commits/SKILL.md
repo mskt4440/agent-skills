@@ -51,6 +51,7 @@ The one other exception is a branch that the closest repository `CLAUDE.md` or `
 - Before drafting the title and description, load the host-specific MR/PR skill for the remote's host — or `references/github-pr.md` on GitHub without one — and write them in the format it defines.
 - In automatic mode, this delivery is the confirmation a host-specific MR/PR skill asks for before creating, so do not ask again. In confirmation mode, the approval prompt shows the exact title, description, and target branch, and its `y` serves that role; text changed after the approval needs a fresh y/n.
 - Delivery covers commit, push, and MR/PR creation, and nothing after them: merging, approving, marking the MR/PR ready, or updating an existing MR/PR each needs its own instruction. An operator `n` to MR/PR creation stands for that branch until the operator raises it again.
+- The one update that belongs to delivery is the sync after a later push: when the pushed branch already has an open MR/PR, bring its title and description in line with the full branch diff as part of the same delivery, under the same confirmation mode as the commit and push — automatic on a feature branch, or included in the same approval prompt when one is needed. Decide the update when the commit is planned, so it travels with the commit. The host-specific MR/PR skill defines how; on GitHub without one, follow "Sync after a later push" in `references/github-pr.md`.
 
 ## Cross-Repository Order
 

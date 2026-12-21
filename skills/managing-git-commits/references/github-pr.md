@@ -28,7 +28,7 @@ Read this when the delivery targets a GitHub repository, before drafting the PR 
 Run each step as its own invocation.
 
 1. **Confirm the remote holds the pushed tip.** `git rev-parse HEAD` must equal the OID that `git ls-remote --heads origin refs/heads/<branch>` prints. A PR is built from the remote's state, so a missing or older ref makes it describe a diff it does not contain. Stop and report on a mismatch, or on a non-zero `ls-remote` exit, which means the query failed rather than that the branch is absent. Do not push from here.
-2. **Check for an open PR from the branch.** `gh pr list --head <branch> --state open --json url`. When it lists one, report its URL and stop: the delivery covers creating a PR, not changing an existing one.
+2. **Check for an open PR from the branch.** `gh pr list --head <branch> --state open --json url`. When it lists one, do not create another: this push is a later push to an open PR, so follow "Sync after a later push" below instead of steps 3 and 4.
 3. **Create the PR.**
     ```
     gh pr create --head <branch> --base <target> --title "<title>" --body-file - <<'EOF'
@@ -39,3 +39,18 @@ Run each step as its own invocation.
     - `--base` is required here: without it, `gh` falls back to the branch's `gh-merge-base` config and then the repository's default branch, either of which can differ from the intended target.
     - `--body-file -` with a quoted heredoc delimiter keeps the shell from altering `$`, backticks, and `\` in the Markdown body.
 4. **Report the PR URL** that `gh pr create` prints, together with the post-merge steps and post-merge checks kept out of the Test plan.
+
+## Sync after a later push
+
+A reviewer reads the PR description as the summary of what merging brings in, so after a commit is pushed to a branch with an open PR, the title and body must still describe the full branch diff. Run each step as its own invocation.
+
+1. **Read the current text.** `gh pr view <branch> --json number,title,body,baseRefName`.
+2. **Compare it with the full branch diff** (`git diff origin/<baseRefName>...<branch>`), and rewrite every part that no longer describes it — a Summary missing the new change, or an Agent-verified item whose scope the new commit widened — keeping the format above. When nothing is stale, skip step 3 and say so in the report.
+3. **Update the PR.**
+    ```
+    gh pr edit <number> --title "<title>" --body-file - <<'EOF'
+    <body>
+    EOF
+    ```
+    Pass `--title` only when the title changes.
+4. **Report** the PR URL and the fields written, so the operator can review afterwards what was not shown in advance.
