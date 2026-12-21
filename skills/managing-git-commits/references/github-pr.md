@@ -1,6 +1,6 @@
 # Opening a GitHub PR
 
-Read this when the delivery targets a GitHub repository, before drafting the approval prompt: the title and body shown for approval are written in the format defined below, and step 5 then passes them to `gh` unchanged.
+Read this when the delivery targets a GitHub repository, before drafting the PR title and body: they are written in the format defined below, and step 5 then passes them to `gh` unchanged — including the exact text shown when the delivery needs a confirmation.
 
 ## Title and body
 
@@ -28,7 +28,7 @@ Read this when the delivery targets a GitHub repository, before drafting the app
 Run each step as its own invocation.
 
 1. **Confirm the remote holds the pushed tip.** `git rev-parse HEAD` must equal the OID that `git ls-remote --heads origin refs/heads/<branch>` prints. A PR is built from the remote's state, so a missing or older ref makes it describe a diff it does not contain. Stop and report on a mismatch, or on a non-zero `ls-remote` exit, which means the query failed rather than that the branch is absent. Do not push from here.
-2. **Check for an open PR from the branch.** `gh pr list --head <branch> --state open --json url`. When it lists one, report its URL and stop: the approval covered creating a PR, not changing an existing one.
+2. **Check for an open PR from the branch.** `gh pr list --head <branch> --state open --json url`. When it lists one, report its URL and stop: the delivery covers creating a PR, not changing an existing one.
 3. **Create the PR.**
     ```
     gh pr create --head <branch> --base <target> --title "<title>" --body-file - <<'EOF'
@@ -36,6 +36,6 @@ Run each step as its own invocation.
     EOF
     ```
     - `--head` names the branch and skips the push-or-fork prompt `gh` shows when it judges the branch not fully pushed; step 1 has already settled that.
-    - `--base` is required here: without it, `gh` falls back to the branch's `gh-merge-base` config and then the repository's default branch, either of which can differ from the approved target.
+    - `--base` is required here: without it, `gh` falls back to the branch's `gh-merge-base` config and then the repository's default branch, either of which can differ from the intended target.
     - `--body-file -` with a quoted heredoc delimiter keeps the shell from altering `$`, backticks, and `\` in the Markdown body.
 4. **Report the PR URL** that `gh pr create` prints, together with the post-merge steps and post-merge checks kept out of the Test plan.
