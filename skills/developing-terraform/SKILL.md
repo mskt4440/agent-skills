@@ -36,8 +36,8 @@ For test writing patterns, see `terraform-test` skill.
 
 ## Version Constraints
 
-Root modules and reusable modules constrain versions differently.
-Terraform runs plan or apply only when the root module and every child module accept the same Terraform and provider versions, so an upper bound in a reusable module holds back every caller.
+Root modules and reusable modules share the core constraint and differ on providers.
+Terraform runs plan or apply only when the root module and every child module accept the same Terraform and provider versions, so a reusable module’s constraints move in step with its callers.
 
 ### Root Module
 
@@ -52,7 +52,7 @@ Granularity differs by target:
 
 ```hcl
 terraform {
-  required_version = "~> 1.15.0"
+  required_version = "~> 1.17.0"
 
   required_providers {
     aws = {
@@ -68,24 +68,29 @@ terraform {
 
 ### Reusable Module
 
-Constrain `required_version` and every `required_providers` entry with a minimum version only, `>= x.y.z`.
-The calling root module's `~>` constraint and lock file set the upper bound, so the module does not need one, and leaving it out lets callers move to a new Terraform or provider release without waiting for a module change.
+Constrain `required_version` the same way as a root module, `~> x.y.0`, so the module declares the minor line it is validated on.
+Constrain every `required_providers` entry with a lower bound and the next major as the upper bound: `~> x.y` when the lower bound is a `.0` patch release, otherwise `>= x.y.z, < (x+1).0.0`.
 
 ```hcl
 terraform {
-  required_version = ">= 1.15.0"
+  required_version = "~> 1.17.0"
 
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = ">= 6.0.0"
+      version = "~> 6.75"
+    }
+    time = {
+      source  = "hashicorp/time"
+      version = ">= 0.14.2, < 1.0.0"
     }
   }
 }
 ```
 
-- Set each minimum to the oldest release that provides every feature the module uses
-- Raise a minimum when the module starts relying on a feature from a newer release
+- Set each provider lower bound to the provider version the callers lock, and raise it when the callers’ baseline moves, so the module is never tested against an older provider than the one its callers run
+- The provider upper bound keeps a new major release, which can remove or rename arguments, from being selected for the module before it is reviewed
+- Move the module and its callers to a new core minor line together: merge the module change first so the callers’ upgrade changes can plan against it, then merge the callers promptly, because a caller still on the old line cannot run `terraform init` against the module’s default branch in between
 
 ## Naming Convention
 
