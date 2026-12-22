@@ -60,23 +60,35 @@ The one other exception is a branch that the closest repository `CLAUDE.md` or `
 - Title: English, concise (under 70 characters).
 - Body: Markdown with two sections:
   - `## Summary` — bullet points of what changed
-  - `## Test plan` — verification checklist split into two subsections:
+  - `## Test plan` — what has been verified and what only the author can still settle, in two subsections. Test plan items below decides which checks go where; omit a subsection that has no items:
 
     ```markdown
     ## Test plan
     ### Agent-verified
     - [x] <check> — proves <X>; does not cover <Y>
     ### Human-verified
-    - [ ] <check>
+    - [ ] <decision or action> — needs the author because <reason>
     ```
 
-    - `### Agent-verified` lists checks the agent ran in its own session before creating the MR/PR, such as tests, lint, CI-equivalent commands, and read-only inspection. Mark each item `[x]` and state in one line what the check proves and what it does not cover.
-    - `### Human-verified` lists checks only the human author can complete on the branch before it is merged, such as real-machine behavior, UI appearance, an environment the branch is already deployed to before the merge (for example, a review app or preview deployment), or an apply on another machine. Leave each item `[ ]`.
-    - A Test plan item checks the branch before the merge; it is neither a step that delivers the change nor a check that needs the delivered change. Keep out deployment, publication, and other follow-up steps that run after the merge, such as adding a manifest entry, running `chezmoi apply`, or restarting a client to load the change. Also keep out post-merge checks: a check that needs the merged change to be deployed, published, or loaded first, such as using a skill in a client after the post-merge update, or confirming behavior in the environment that the merge deploys to. Before writing a Human-verified item, ask whether the author can complete it on the branch as it stands; if not, it is a post-merge check. Merging does not depend on these, so listing them as unchecked items makes the MR/PR look unverified; report them to the operator outside the MR/PR instead.
-    - Keep out checks that every merge already presupposes, such as "the MR pipeline passes" or "the lint and test jobs pass", whether they name the pipeline as a whole or job by job. The MR/PR page shows that status, so the item leaves the author nothing to judge. Keep an item that asks the author to judge content a passing job does not settle, such as reading the `terraform plan` output for unexpected resource changes, because the plan job passes whatever it plans to change. Write that item as the content to judge, without "the job passes".
-    - Every item must be actionable and necessary, and conditional items are left out. Omit a subsection that has no items.
 - When the change depends on an MR/PR in another repository, put `Depends on <URL>` at the top of the body (see Cross-Repository Order).
 - No personally identifiable information (names, login IDs, email addresses) in the title or body; use role-based descriptions.
+
+### Test plan items
+
+An unchecked item asks for the author's time before the merge, and one the author did not need to receive makes a ready MR/PR look unverified. The agent therefore owns every check by default. Human-verified is not where checks the agent has not run end up; an item belongs there only when the author is the one who can settle it.
+
+Start from what could be wrong with the branch that would change the decision to merge. Take each check for it through these questions in order, and stop at the first yes.
+
+1. **Does it need the change to be merged first?** This covers steps that deliver the change, such as adding a manifest entry, running `chezmoi apply`, or restarting a client, and checks of the delivered result, such as using a skill in a client after the update or confirming behavior in the environment the merge deploys to. Leave it out, and report it to the operator outside the MR/PR.
+2. **Does the merge process already settle it?** This covers whether the pipeline or any of its jobs passes, and the author reading the diff. Do not ask the author to confirm these, because they happen whether or not the item is written. A test or lint the agent ran itself is still recorded under Agent-verified, and what a job's output says, such as the content of a plan, goes on to question 3.
+3. **Can the agent get the answer?** Run the check before creating the MR/PR and record it under Agent-verified. Judge this by the access the session has, not by where the check runs: running the branch's code, reading a real environment (`terraform state list`, describe and list APIs), and running a command on another host the agent can reach all count. When the obstacle is one the operator can remove, such as an expired sign-in or a command that needs approval, ask for that and then run the check instead of handing the check over. If the operator declines, state the gap in the "does not cover" part of a related item, or in the report when no item is related. When the answer exists only after the MR/PR opens, such as a plan that only the pipeline can produce, run the check then and report the result to the operator; writing it into the description follows Scope under MR/PR Delivery.
+4. **Otherwise, the author has to settle it.** Either the answer is the author's judgment, such as whether a specific interpretation matches the intent or whether a UI looks right, or the check needs access or equipment the agent cannot get, such as a physical device. Write it under Human-verified.
+
+Many checks mix a fact with a judgment. Settle the fact under question 3 and hand over only the judgment, together with the facts it rests on. For a `terraform plan`, the agent reads the output and lists the resource changes, and the author decides whether those changes are wanted.
+
+- Agent-verified: mark each item `[x]`, and state in one line what the check proves and what it does not cover.
+- Human-verified: leave each item `[ ]`, name the specific decision or action, and give the reason it needs the author. A reason that amounts to "the agent did not run it" means the item belongs to question 3.
+- Leave out conditional items. Having no Human-verified items is a normal result, so do not add one to fill the subsection.
 
 ## Opening on GitHub
 
