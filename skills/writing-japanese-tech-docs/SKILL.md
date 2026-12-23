@@ -4,7 +4,8 @@ description: >-
   Japanese technical prose style guide for documents and proposals.
   Enforces paragraph structure, argument rigor, cognitive load management, and LLM-pattern avoidance.
   Use when writing or editing Japanese technical documents (docs/, proposals, README, design documents, requirements), reviewing Japanese prose quality, or when the user asks to improve Japanese writing.
-  Does NOT apply to conversational responses, slide body text, quick Obsidian notes (summaries, meeting memos, TODOs), or code comments; Obsidian drafts of documents for others are in scope.
+  Does NOT apply to conversational responses, slide body text, quick notes (summaries, meeting memos, TODOs), or code comments.
+  Also applies to any other Japanese text that the user or the environment's instructions designate as in scope.
   Trigger on '日本語チェック', '文章レビュー', '校正', 'prose review', 'writing review', '文体', '冗長', 'LLMっぽい', '技術文書'.
 ---
 
@@ -30,7 +31,7 @@ description: >-
 | `docs/` 配下の技術文書 | 会話応答（応答の口調は別の規定が制御） |
 | Proposal, README, design documents, requirements | スライド body text |
 | ブログ記事下書き | Speaker notes |
-| Obsidian ドラフト系ノート（他者に渡す文書の下書き） | Obsidian 速記ノート（要約, MTG メモ, TODO） |
+| ユーザーの指示や環境のルールで対象に指定された文書 | 速記ノート（要約, MTG メモ, TODO） |
 | | コードコメント（英語で書く） |
 | | PR/MR description と issue 本文 |
 
