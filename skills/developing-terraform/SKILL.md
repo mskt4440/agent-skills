@@ -225,10 +225,22 @@ When the project has `.tfvars` files, also pass the matching `-var-file`.
 Run all steps in order after writing or modifying Terraform code.
 Do not skip any step.
 
-1. `terraform validate`
+1. `terraform init -backend=false && terraform validate` — skips the backend, so it needs no AWS credentials
 2. `tflint --init && tflint`
 3. `trivy config . --severity HIGH,CRITICAL`
 4. `terraform test`
+
+### Plan
+
+When the repository's MR/PR pipeline runs `terraform plan`, read the plan from that job.
+Do not run a local plan first, and do not ask the user for an AWS sign-in to make one possible: the pipeline plans with its own role, so the change can be checked from a host without AWS credentials.
+
+1. Confirm in the CI definition, including any template it includes, that the plan job runs for this MR/PR's target branch; some repositories plan only for environment branches
+2. After the MR/PR opens and the job finishes, read the job log and report every resource to be created, updated, replaced, or destroyed.
+   A successful job only means that the plan ran, and a plan that destroys resources succeeds too
+3. After a later push, or when the target branch has moved, use the plan from a new pipeline run instead of the earlier one
+
+Run `terraform plan` locally only when no pipeline plan covers the change, such as a root module that is applied by hand, or when the user asks for it.
 
 ## Subagent Orchestration
 
