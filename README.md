@@ -1,13 +1,13 @@
 # agent-skills
 
-Self-authored Agent Skills for Claude Code and Codex.
+Self-authored Agent Skills and shared agent rules for Claude Code and Codex.
 
 English | [日本語](README.ja.md)
 
 ## Prerequisites
 
 - Claude Code or Codex.
-- [apm](https://github.com/microsoft/apm) to install the skills.
+- [apm](https://github.com/microsoft/apm) to install the skills and rules.
 - Some skills need other CLIs at run time.
   See each `SKILL.md` for details.
 
@@ -28,7 +28,27 @@ dependencies:
 apm install -g
 ```
 
-The apm lockfile pins each skill to a commit, so a change merged to `main` reaches the clients only after `apm update -g --yes` is run for the agent-skills packages and the regenerated lockfile is committed.
+The shared agent rules are two apm packages under `rules/`.
+`rules/common` holds the rules for both clients, and `rules/codex` holds the guide that tells Codex how to read them.
+Add both to the apm manifest, limiting `rules/codex` to Codex:
+
+```yaml
+dependencies:
+  apm:
+    - git: mskt4440/agent-skills
+      path: rules/common
+      ref: main
+    - git: mskt4440/agent-skills
+      path: rules/codex
+      ref: main
+      targets: [codex]
+```
+
+`apm install -g` places each rule under `~/.claude/rules/`.
+`apm compile -g` then writes the Codex guide and every rule without `applyTo` into `~/.codex/AGENTS.md`.
+
+The apm lockfile pins each skill and rule package to a commit, so a change merged to `main` reaches the clients only after `apm update -g --yes` is run for the agent-skills packages and the regenerated lockfile is committed.
+A rule change reaches Codex only after `apm compile -g` runs again.
 
 ## Constraints
 
