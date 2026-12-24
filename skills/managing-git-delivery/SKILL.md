@@ -26,13 +26,28 @@ On a feature branch, delivery runs without a confirmation prompt once the reques
 - **Confirmation required.** The cases under Confirmation Required need one y/n before the first step they cover, even on a feature branch.
 - An operator instruction not to commit or deliver yet, or to stop after a named step, overrides automatic delivery.
 
+## Checks Before the Commit
+
+Run these checks on the finished change before staging it.
+
+1. If the repository has `.claude/skills/verify/SKILL.md`, read that file and follow it, even when the client does not list it as a skill.
+   Report each skipped check with its reason.
+2. Unless the change is documentation-only, run the client's own code review on the diff:
+   - Claude Code: `/code-review medium`
+   - Codex: `codex review --uncommitted`, or `--base <target>` for committed changes. It writes outside the workspace, so request approval to run it outside the sandbox.
+
+   Triage each finding before acting on it: state the concrete condition under which it causes a failure, a frequency from 0 to 10 (0 only when no condition can be stated), and an impact from 1 to 10.
+   Fix it when frequency x impact is 20 or more, or when frequency is at least 1 and impact is 8 or more; report the rest with their scores.
+   Rerun the affected checks after a fix.
+   If the review cannot run, do not replace it with a self-review; report it as not run, with the reason, and continue.
+
 ## Execution Model
 
 The sequence runs in the working tree that holds the changes. When that is a linked worktree rather than the checkout the session started in, change into it as its own step first, and keep that move out of the commands below — a directory change carried in the same command as `git commit` or `git push` hides which working tree the commit landed in.
 
 Until the push, the commit is local and amendable, so a `&&` chain — one invocation, not two — publishes it before the result can be looked at, and the correction from then on is a remote rewrite. Issue each step below as its own invocation and inspect its result before the next, whether delivery is automatic or confirmed: having no prompt removes the wait, not the review points.
 
-1. `git add <specific paths>` — never `git add .`, `git add -A`, or a directory or wildcard path. A wildcard stages whatever else happens to be dirty in the tree, and the commit then carries changes nobody looked at.
+1. After Checks Before the Commit, `git add <specific paths>` — never `git add .`, `git add -A`, or a directory or wildcard path. A wildcard stages whatever else happens to be dirty in the tree, and the commit then carries changes nobody looked at.
 2. `git diff --cached` — inspect ALL staged changes before committing, never limited to specific paths, since the commit will include everything in the index.
 3. `git commit -m "..."` — in confirmation mode, use the message shown in the approval.
 4. `git push -u origin <branch>` — name the remote and the branch every push. A bare `git push` resolves through configuration the command itself does not show, and on a branch with no upstream it has no target at all.
