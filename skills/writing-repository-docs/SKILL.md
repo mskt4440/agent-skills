@@ -4,14 +4,14 @@ description: >-
   Content and structure norms for documentation that describes a repository's own system or environment — README.md and files under docs/.
   Decides what to leave out (public facts about external services, tools, or libraries; anything the source already shows; items the reader cannot act on), what each item must state, and how sections, tables, and headings are organized.
   Includes a default README section layout centered on prerequisites, deployment, and usage, rules for keeping the README in both English and Japanese, and extra norms for Terraform module READMEs.
-  Use when writing, rewriting, trimming, or reviewing a README or docs/ file in any repository, even when the request only says "update the README", "write a README in Japanese and English", or "document this module".
+  Use when writing, rewriting, trimming, or reviewing a README or docs/ file in any repository, including writing or updating docs/PRODUCT.md, even when the request only says "update the README", "write a README in Japanese and English", or "document this module".
   Not for deliverables whose purpose is to convey public information, such as slides, blog posts, or customer-facing material.
 ---
 
 # Writing Repository Docs
 
 A repository doc describes the repository's own system or environment.
-Record what only this repository can tell the reader: environment-specific values, decisions made for that environment and their reasons, and behavior observed that the public documentation does not cover.
+Record what only this repository can tell the reader: environment-specific values, constraints set by that environment or by a decision made for it, and behavior observed that the public documentation does not cover.
 Everything else either lives in a more authoritative place or goes stale.
 
 For a repository's top-level README, also read `references/readme-structure.md` for the section layout and the English and Japanese file pair.
@@ -46,6 +46,21 @@ Those are built from public information, so the rule against restating it does n
 - Put how to obtain a value next to the place where that value is written, such as a comment in a configuration example.
 - State a constraint with where it applies and what is missing there.
   "The attribute does not exist" alone does not tell the reader which resource or interface lacks it.
+
+## Product doc
+
+`docs/PRODUCT.md` tells an agent or a new contributor what the repository is for, so that a planned change fits its purpose.
+Keep it within one page and cover only these items:
+
+- the purpose and who uses it
+- what the repository deliberately does not do, with the reason
+- what takes priority when goals conflict
+- constraints that every change must respect
+
+Include a line only when a reader would make a different decision without it.
+Do not use requirement IDs, status fields, or checklists.
+Put everything else where it is maintained: the reason for a design decision in a comment next to the code and in the commit message, usage in the README, and open questions in the task tracker.
+Do not create requirements docs, ADRs, design docs, or a `docs/learnings/` directory for them.
 
 ## Structure
 

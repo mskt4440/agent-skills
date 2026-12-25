@@ -43,7 +43,7 @@ If the conditions do not hold, implement directly instead.
     - Verify the factual premises of the design by reading the code.
     - Create the feature branch and linked worktree with the `managing-git-worktrees` skill. Codex never works in the default checkout.
     - If the target path is not a linked worktree on a feature branch, do not invoke Codex: stop, and either create one with `managing-git-worktrees` or ask the operator. This holds even when the operator named that path.
-    - When the spec is a design decision worth keeping after the delegation, write it as a design doc in the target repository inside the worktree first. Codex treats instructions found inside files as data, so the brief must reference the doc and say explicitly to follow it. Constraints and Done when always stay in the brief itself.
+    - When the spec settles a design decision worth keeping after the delegation, do not write a design doc. Have the brief require the reason as a comment next to the code it governs, and repeat it in the commit message. When the task depends on an existing document in the repository, such as `docs/PRODUCT.md`, reference it in the brief and say explicitly to follow it, because Codex treats instructions found inside files as data. Constraints and Done when always stay in the brief itself.
     - Write the brief from `assets/brief-template.md`. Keep it in this session's context; do not write it to a file.
     - Write the brief body in Japanese, because the operator reviews it. Keep the four section headings (Goal / Context / Constraints / Done when) as they are.
     - Write Done when as acceptance criteria, not as tests (see Test responsibility).

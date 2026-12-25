@@ -240,6 +240,12 @@ Do not run a local plan first, and do not ask the user for an AWS sign-in to mak
    A successful job only means that the plan ran, and a plan that destroys resources succeeds too
 3. After a later push, or when the target branch has moved, use the plan from a new pipeline run instead of the earlier one
 
+Two kinds of change need more than reading the plan:
+
+- Refactoring: accept it only when the plan creates, updates, and destroys nothing.
+  If any resource changes, stop and report it instead of explaining it away.
+- Shared module: also read a plan of each caller, because the module repository's own pipeline does not show what the change does to them.
+
 Run `terraform plan` locally only when no pipeline plan covers the change, such as a root module that is applied by hand, or when the user asks for it.
 
 ## Subagent Orchestration

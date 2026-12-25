@@ -3,7 +3,7 @@ name: writing-japanese-tech-docs
 description: >-
   Japanese technical prose style guide for documents and proposals.
   Enforces paragraph structure, argument rigor, cognitive load management, and LLM-pattern avoidance.
-  Use when writing or editing Japanese technical documents (docs/, proposals, README, design documents, requirements), reviewing Japanese prose quality, or when the user asks to improve Japanese writing.
+  Use when writing or editing Japanese technical documents (docs/, proposals, README, design documents), reviewing Japanese prose quality, or when the user asks to improve Japanese writing.
   Does NOT apply to conversational responses, slide body text, quick notes (summaries, meeting memos, TODOs), or code comments.
   Also applies to any other Japanese text that the user or the environment's instructions designate as in scope.
   Trigger on '日本語チェック', '文章レビュー', '校正', 'prose review', 'writing review', '文体', '冗長', 'LLMっぽい', '技術文書'.
@@ -11,7 +11,7 @@ description: >-
 
 # writing-japanese-tech-docs
 
-日本語の技術散文（ドキュメント、proposal、設計文書、requirements 等）の品質規範。
+日本語の技術散文（ドキュメント、proposal、設計文書等）の品質規範。
 会話応答やスライド本文には適用しない。
 
 ## 基本規範
@@ -29,7 +29,7 @@ description: >-
 | 適用する | 適用しない |
 |---|---|
 | `docs/` 配下の技術文書 | 会話応答（応答の口調は別の規定が制御） |
-| Proposal, README, design documents, requirements | スライド body text |
+| Proposal, README, design documents | スライド body text |
 | ブログ記事下書き | Speaker notes |
 | ユーザーの指示や環境のルールで対象に指定された文書 | 速記ノート（要約, MTG メモ, TODO） |
 | | コードコメント（英語で書く） |
@@ -110,8 +110,3 @@ description: >-
 `references/upstream.md` はこのリポジトリに同梱しており、リビジョンは更新スクリプト `scripts/update-vendored.sh` で固定している。
 ファイルを直接編集しても、次の取得で上書きされる。
 規範を変えたいときは、このファイルに追加か上書きとして書く。
-
-## 他スキルとの関係
-
-- requirements.md の内容品質もこの skill でチェックできる（FR の文言が曖昧でないか等）
-- `docs/learnings/` 配下の散文もこの skill が管轄（docs/ 配下の技術文書であるため適用対象）
