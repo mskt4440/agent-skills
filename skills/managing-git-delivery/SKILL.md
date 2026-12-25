@@ -30,7 +30,8 @@ On a feature branch, delivery runs without a confirmation prompt once the reques
 
 Run these checks on the finished change before staging it.
 
-1. If the repository has `.claude/skills/verify/SKILL.md`, read that file and follow it, even when the client does not list it as a skill.
+1. Run the checks that cover the changed files: the commands in the repository's own docs (`CLAUDE.md`, `AGENTS.md`, or the README) and the validation steps in the development skill for the language or tool, such as `developing-terraform`.
+   When the two differ, follow the repository's docs.
    Report each skipped check with its reason.
 2. Unless the change is documentation-only, run the client's own code review on the diff:
    - Claude Code: `/code-review medium`

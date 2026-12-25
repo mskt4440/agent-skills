@@ -10,7 +10,7 @@ When generating or editing Japanese technical prose, invoke `/writing-japanese-t
 
 - `docs/` 配下の技術文書
 - README.md（日本語で書く場合）
-- Proposal, ADR, requirements
+- Proposal
 - ブログ記事下書き
 - Obsidian ドラフト系ノート（他者に渡す文書の下書き）
 
