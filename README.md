@@ -57,6 +57,7 @@ A rule change reaches Codex only after `apm compile -g` runs again.
   An edit there makes its files diverge from the hashes that the apm lockfile records.
 - A rule without `applyTo` always reaches Codex as well as Claude.
   A per-dependency `targets:` filters `apm install` but not `apm compile -g`, so it cannot keep such a rule out of `~/.codex/AGENTS.md`.
+  A rule meant for Claude Code only may still go into `rules/common` when its body states that it applies to Claude Code only, because Codex then reads it but does not act on it.
 
 ## Development
 
