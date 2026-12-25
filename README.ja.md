@@ -1,15 +1,15 @@
 # agent-skills
 
-Claude Code と Codex 向けに自作した Agent Skills を管理するリポジトリ。
+Claude Code と Codex 向けに自作した Agent Skills と共有のエージェントルールを管理するリポジトリ。
 
 [English](README.md) | 日本語
 
 ## 前提条件
 
-スキルを配備して使うには、次のものが必要である。
+スキルとルールを配備して使うには、次のものが必要である。
 
 - Claude Code または Codex
-- スキルのインストールに使う [apm](https://github.com/microsoft/apm)
+- スキルとルールのインストールに使う [apm](https://github.com/microsoft/apm)
 - スキルによっては、実行時にほかの CLI が必要。
   詳細は各スキルの `SKILL.md` を参照のこと。
 
@@ -30,12 +30,32 @@ dependencies:
 apm install -g
 ```
 
-apm の lockfile は各スキルをコミット単位で固定する。
+共有のエージェントルールは `rules/` 配下の 2 つの apm パッケージで構成する。
+`rules/common` は両方のクライアントに適用するルールを、`rules/codex` は Codex がそれらのルールを読み替えるためのガイドを収める。
+apm のマニフェストに両方を追加し、`rules/codex` の配備先は Codex だけに限定する。
+
+```yaml
+dependencies:
+  apm:
+    - git: mskt4440/agent-skills
+      path: rules/common
+      ref: main
+    - git: mskt4440/agent-skills
+      path: rules/codex
+      ref: main
+      targets: [codex]
+```
+
+`apm install -g` は各ルールを `~/.claude/rules/` に配置する。
+続けて `apm compile -g` を実行すると、Codex 向けのガイドと、`applyTo` を持たないすべてのルールが `~/.codex/AGENTS.md` に書き出される。
+
+apm の lockfile は各スキルとルールのパッケージをコミット単位で固定する。
 そのため、`main` に merge した変更がクライアントに届くのは、agent-skills のパッケージに限定して `apm update -g --yes` を実行し、更新された lockfile をコミットした後である。
+ルールの変更が Codex に届くのは、さらに `apm compile -g` を再実行した後である。
 
 ## 制約
 
-スキルの編集には次の制約がある。
+スキルとルールの編集には次の制約がある。
 
 - 配備先のコピーは直接編集しないこと。
   編集すると、apm の lockfile に記録されたハッシュと内容が食い違う。

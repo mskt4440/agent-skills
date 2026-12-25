@@ -1,0 +1,5 @@
+name: common
+version: 0.1.0
+description: Shared agent rules for Claude Code and Codex
+author: mskt4440
+includes: auto
