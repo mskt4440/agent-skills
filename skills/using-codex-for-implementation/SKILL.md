@@ -141,4 +141,4 @@ On the first delegations, check each and report what happened to the operator:
 - Codex stops and reports when files change in ways it did not make.
 - Codex does not route around an action blocked by a hook, permission prompt, or sandbox.
 
-When a discipline item in the brief's Constraints is violated repeatedly across runs, propose moving it into `~/.codex/AGENTS.md` instead of repeating it in every brief.
+When a discipline item in the brief's Constraints is violated repeatedly across runs, propose adding it to the shared agent rules under `rules/`, which `apm compile -g` writes into `~/.codex/AGENTS.md`, instead of repeating it in every brief.
