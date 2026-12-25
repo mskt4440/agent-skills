@@ -55,6 +55,8 @@ A rule change reaches Codex only after `apm compile -g` runs again.
 
 - Do not edit a deployed copy directly.
   An edit there makes its files diverge from the hashes that the apm lockfile records.
+- A rule without `applyTo` always reaches Codex as well as Claude.
+  A per-dependency `targets:` filters `apm install` but not `apm compile -g`, so it cannot keep such a rule out of `~/.codex/AGENTS.md`.
 
 ## Development
 
@@ -64,6 +66,9 @@ After changing a skill that has `tests/`, run its tests and lint:
 python3 -m unittest discover -s skills/<name>/tests
 uvx ruff check skills/<name>/scripts skills/<name>/tests
 ```
+
+To add or change a rule, edit `rules/common/.apm/instructions/<name>.instructions.md`.
+Its front matter has a one-line `description:`, and `applyTo:` with comma-separated globs for a rule that applies only to matching files; such a rule reaches Claude only, as `paths:`.
 
 ## License
 

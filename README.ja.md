@@ -61,6 +61,8 @@ apm の lockfile は各スキルとルールのパッケージをコミット単
 
 - 配備先のコピーは直接編集しないこと。
   編集すると、apm の lockfile に記録されたハッシュと内容が食い違う。
+- `applyTo` を持たないルールは Claude だけでなく必ず Codex にも届く。
+  依存ごとの `targets:` で絞り込めるのは `apm install` だけで `apm compile -g` は絞り込めないため、このルールを `~/.codex/AGENTS.md` から外すことはできない。
 
 ## 開発
 
@@ -70,6 +72,10 @@ apm の lockfile は各スキルとルールのパッケージをコミット単
 python3 -m unittest discover -s skills/<name>/tests
 uvx ruff check skills/<name>/scripts skills/<name>/tests
 ```
+
+ルールを追加または変更するときは、`rules/common/.apm/instructions/<name>.instructions.md` を編集する。
+front matter には 1 行の `description:` を書き、一致するファイルだけに適用するルールでは、カンマ区切りの glob を `applyTo:` にも書く。
+`applyTo` を持つルールは `paths:` として Claude にだけ届く。
 
 ## ライセンス
 
