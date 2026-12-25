@@ -48,6 +48,8 @@ dependencies:
 
 `apm install -g` は各ルールを `~/.claude/rules/` に配置する。
 続けて `apm compile -g` を実行すると、Codex 向けのガイドと、`applyTo` を持たないすべてのルールが `~/.codex/AGENTS.md` に書き出される。
+ガイドが Claude に届かないのは、`~/.claude/CLAUDE.md` を手で書いている場合に限る。
+手で書いた `~/.claude/CLAUDE.md` がなければ、`apm compile -g` はガイドをこのファイルにも書き出す。
 
 apm の lockfile は各スキルとルールのパッケージをコミット単位で固定する。
 そのため、`main` に merge した変更がクライアントに届くのは、agent-skills のパッケージに限定して `apm update -g --yes` を実行し、更新された lockfile をコミットした後である。

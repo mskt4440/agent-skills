@@ -46,6 +46,7 @@ dependencies:
 
 `apm install -g` places each rule under `~/.claude/rules/`.
 `apm compile -g` then writes the Codex guide and every rule without `applyTo` into `~/.codex/AGENTS.md`.
+The guide stays out of Claude only while `~/.claude/CLAUDE.md` is hand-authored, because `apm compile -g` otherwise writes the guide into that file.
 
 The apm lockfile pins each skill and rule package to a commit, so a change merged to `main` reaches the clients only after `apm update -g --yes` is run for the agent-skills packages and the regenerated lockfile is committed.
 A rule change reaches Codex only after `apm compile -g` runs again.

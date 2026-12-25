@@ -52,6 +52,7 @@ General authoring guidance is documented at https://platform.claude.com/docs/en/
   An instruction with `applyTo` reaches Claude only, as a rule scoped with `paths:`.
 - A Claude-only rule without a path scope cannot be expressed, because a per-dependency `targets:` filters `apm install` but not `apm compile -g`: a dependency with `targets: [claude]` is still compiled into the Codex `AGENTS.md`.
 - `rules/codex/` is the Codex reading guide for the shared rules and is installed with `targets: [codex]`.
+  It stays out of Claude only while `~/.claude/CLAUDE.md` is hand-authored: the same `targets:` limit leaves `apm compile -g` free to write the guide into a generated `~/.claude/CLAUDE.md`.
 
 ## Tests
 
