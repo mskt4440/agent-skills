@@ -63,6 +63,8 @@ apm の lockfile は各スキルとルールのパッケージをコミット単
   編集すると、apm の lockfile に記録されたハッシュと内容が食い違う。
 - `applyTo` を持たないルールは Claude だけでなく必ず Codex にも届く。
   依存ごとの `targets:` で絞り込めるのは `apm install` だけで `apm compile -g` は絞り込めないため、このルールを `~/.codex/AGENTS.md` から外すことはできない。
+  Claude Code だけに適用するルールも、その旨を本文に明記すれば `rules/common` に置いてよい。
+  Codex はそのルールを読み込むが、内容には従わない。
 
 ## 開発
 
