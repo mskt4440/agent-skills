@@ -5,6 +5,10 @@ Do not save the filled brief to a file.
 The body is Japanese because the operator reviews it; keep the four headings unchanged.
 For a read-only investigation run, drop the test-writing block from Constraints.
 
+In the personal-agent form with remote execution, the brief may travel as a file instead; the "Remote execution" section of `SKILL.md` covers the transfer and hash check.
+In the personal-agent form, add to Done when the report path, and the checkpoint report fields that the "Session continuity" section of `SKILL.md` lists.
+In the personal-agent form, also apply the "Brief additions" section of `SKILL.md`: state the implementer role and the ban on re-delegation in Constraints, and for a prose-only change, replace the test-writing block and the test mapping in Done when with the criterion-to-section table.
+
 ```markdown
 # Goal
 
