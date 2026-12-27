@@ -88,6 +88,7 @@ The brief is the whole contract, and the repository and primary sources are the 
 Write the body in Japanese, because the operator reviews it, and keep the four headings (Goal / Context / Constraints / Done when).
 
 - **Facts and assumptions.** State a fact only with how it was verified, such as a file and line, a command, or a URL. Everything else goes under assumptions, for the implementer to check first. An item taken from memory, a conversation log, or old notes is a record of the past, so it is an assumption until checked against the repository.
+- **Check commands.** List only commands that run inside the implementer's sandbox. Codex has no network there, so prepare the dependencies first; see `references/launching-implementers.md`.
 - **Contradictions.** Keep the template's instruction not to follow a stated fact that the code or a primary source contradicts, and to report it instead.
 - **Constraints.** Forbid outcomes, not more than the goal needs: a rule such as "comments only" also blocks the one line that has to change. Keep the ban on re-delegation, because an always-loaded rule such as `codex-delegation` otherwise makes a Claude Code implementer start a delegation of its own.
 - **Privacy.** Give only what the task needs. Never include secrets or personal information; name where the environment provides a secret instead. When the target repository is public, say which details from the brief must not appear in the deliverable.

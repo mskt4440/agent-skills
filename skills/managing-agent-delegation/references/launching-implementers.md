@@ -47,6 +47,17 @@ BRIEF
 - Do not use the script's own `--background`, which detaches a worker that must then be polled.
 - `--model` and `--effort` exist; pass them only when the approval names them.
 
+### Dependencies in the sandbox
+
+By default, `workspace-write` blocks the network and writes outside the workspace and `/tmp`.
+`uv run --with <package>` therefore fails even for a cached package, because uv cannot write to its cache under the home directory.
+Before the launch, create an environment with the packages and tools the checks need outside the worktree, and write the absolute path of its interpreter in the brief's check commands.
+To test a check command without starting a model, run it from the worktree:
+
+```bash
+codex sandbox -c 'sandbox_mode="workspace-write"' -- <command>
+```
+
 ### Hooks and git-guard
 
 Codex hooks receive the session's working directory, not the `workdir` of a single command.
