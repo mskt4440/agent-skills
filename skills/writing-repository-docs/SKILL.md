@@ -50,6 +50,7 @@ Those are built from public information, so the rule against restating it does n
 ## Product doc
 
 `docs/PRODUCT.md` tells an agent or a new contributor what the repository is for, so that a planned change fits its purpose.
+When the purpose itself is not settled yet, settle it first with the `designing-product-scope` skill.
 Keep it within one page and cover only these items:
 
 - the purpose and who uses it
