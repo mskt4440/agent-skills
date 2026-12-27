@@ -102,6 +102,8 @@ In non-interactive tools, use `chezmoi source-path` rather than `chezmoi cd`, wh
 
 These commands bypass the normal pre-commit review window.
 Use them only through an explicitly approved optional flow below.
+Never run `chezmoi add` or `chezmoi re-add` on a SUBMODULE source (Step 0), and run none of the three on any target while a submodule change is uncommitted.
+**Read `references/special-targets.md` § Submodule-Backed Sources** for what they break.
 
 ## Step 0: Edit Target Decision (MUST be first)
 
@@ -118,14 +120,26 @@ Getting this wrong can lose home-side edits, break templates, or commit before t
 2. Is the target externally-managed (chezmoiexternal)?
    → See "Externally-Managed Targets" section; source-edit NOT applicable
 
-3. Otherwise, check: is the source a .tmpl file?
+3. Is the source a symlink to a file in a git submodule of the chezmoi repo?
+   src=$(chezmoi source-path <target>)
+   root=$(git -C "$(chezmoi source-path)" rev-parse --show-toplevel)
+   super=$(git -C "$(dirname "$(readlink -f "$src")")" rev-parse --show-superproject-working-tree 2>/dev/null)
+   [ -L "$src" ] && [ -n "$super" ] && [ "$super" = "$root" ] && echo SUBMODULE || echo OTHER
+   → SUBMODULE: NOT plain, even though step 4 would print PLAIN.
+     See `references/special-targets.md` § Submodule-Backed Sources.
+   → OTHER (including a symlink that points elsewhere): continue to step 4.
+
+4. Otherwise, check: is the source a .tmpl file?
    chezmoi source-path <target> | grep -q '\.tmpl$' && echo TEMPLATE || echo PLAIN
 
-4a. PLAIN  → edit SOURCE, inspect `chezmoi diff <target>`, apply for local
+5a. PLAIN  → edit SOURCE, inspect `chezmoi diff <target>`, apply for local
              verification when useful, then show the unstaged `git diff`.
-4b. TEMPLATE → edit SOURCE (`.tmpl` path from `chezmoi source-path`), inspect
+5b. TEMPLATE → edit SOURCE (`.tmpl` path from `chezmoi source-path`), inspect
                the rendered `chezmoi diff <target>`, apply for local verification
                when useful, then show the unstaged `git diff`.
+               If the line to change comes from a submodule file read with
+               `include`, edit it in the submodule instead; see
+               `references/special-targets.md` § Submodule-Backed Sources.
 ```
 
 `chezmoi re-add` does NOT handle template substitution for `.tmpl` sources, so templates must be edited at the source.
@@ -135,6 +149,7 @@ Either transpose the change into the source and preserve the review window, or f
 ## Operations × Flows
 
 Pick the row for your operation, then the column for your context (agent / human / template).
+These flows do not cover a SUBMODULE source or content that a template includes from a submodule; for those, follow `references/special-targets.md` § Submodule-Backed Sources.
 
 ### Edit existing dotfile
 

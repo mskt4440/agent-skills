@@ -21,6 +21,29 @@ Expected.
 Templates are not re-added.
 Switch to the manual flow.
 
+## `chezmoi doctor` reports errors for `source-dir` and `working-tree`
+
+This happens while a change of a source between symlink and regular file is uncommitted, whether or not it is staged.
+Both checks return to `ok` once the change is committed or undone.
+If the conversion is intended, continue the reviewed flow and commit it; otherwise see the next section.
+
+## `chezmoi add` or `re-add` replaced a symlink source
+
+The command exits with code 1 and a `parse error`, and `git status --short` in the chezmoi repo shows `T` for the source.
+Do not commit this state: the target would no longer follow the file the symlink pointed to.
+The regular file now in the source is a copy of the home file, so confirm that the two match before replacing it:
+
+```bash
+cd ~/.local/share/chezmoi
+diff -u <source> ~/.<file>                         # no output: the home file keeps the content
+ln -sfn "$(git show HEAD:<source>)" <source>       # HEAD holds the link destination
+git add <source>                                   # clears the staged type change
+git status --short                                 # <source> is no longer listed
+```
+
+autoCommit may have staged other changes as well, so check the rest of the status output.
+Then make the intended change where the symlink points; for a submodule, follow `references/special-targets.md` § Submodule-Backed Sources.
+
 ## Skill directory apply failed with "no such file or directory"
 
 When adding a new skill subdirectory that doesn't yet exist in home, run `chezmoi apply` (without a target path) to let chezmoi create intermediate directories.
