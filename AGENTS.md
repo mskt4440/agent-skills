@@ -66,7 +66,11 @@ Deploy from a separate session whose working directory is the dotfiles source tr
 A rule change under `rules/` takes the same agent-skills-scoped `apm update -g` and lockfile capture, and the dotfiles apply step also runs `apm compile -g` to regenerate the Codex `AGENTS.md`.
 The deployment happens outside this repository, so this session cannot edit or commit it.
 After the post-merge cleanup, open that session from this one instead of handing the request to the operator: start Claude Code in a new terminal tab with the dotfiles source tree as its working directory and the deployment request as its first prompt (in Rex, `rex run -c ~/.local/share/chezmoi --json -- claude "<request>"`), and record the `window_id` it prints.
-The request names the merged commit, the new or changed skills or rules, and the steps above; the operator approves each step in that session.
+The request names the merged commit, the new or changed skills or rules, and the steps above.
+Before opening the session, ask the operator here for one approval that names each step: the scoped update, the lockfile commit with its exact message, its push, and `chezmoi apply` on this host.
+Write the approved steps and the message into the request as approved by the operator, so that the deployment session runs them without asking again.
+The approval covers only a lockfile diff that comes from the merged commit; on any other change, a failed step, or a step outside the approval, the deployment session stops and reports.
+When it stops with a question, show the question to the operator here and send the operator's answer to that session; do not answer it yourself.
 Once that session reports the lockfile pushed, confirm that the client lists the skill, or for a rule, that `~/.claude/rules/` holds it and, when it has no `applyTo`, that `~/.codex/AGENTS.md` contains it.
 Then close the deployment tab from this session with `rex window close <window-id>`, using the recorded ID, so finished deployment tabs do not pile up.
 Close only the tab this session opened; never close a tab whose ID this session did not record.
