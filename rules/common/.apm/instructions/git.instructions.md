@@ -66,6 +66,5 @@ Predicting a denial hands back work the agent was able to do, and the prediction
 - Do not use cherry-pick to move changes between branches
 - Instead, create a new branch from the target base (e.g., main) and redo the changes
 - Cherry-pick is only acceptable for hotfix backports where the original commit is well-isolated: `git cherry-pick --no-commit <sha>` applies without conflicts AND touches no file modified by intervening commits
-- "Redo the changes" implementation: `git restore --source=<commit-or-ref> -- <paths>` copies the WHOLE file state at that commit, not the commit's diff — it silently imports any unrelated earlier changes to those files.
-  Use it only when the files' full state at the source commit equals target base + the intended change; verify with `git diff <target-base> <commit> -- <paths>` before restoring.
-  Otherwise redo the edit by hand.
+- Redo the changes by editing the files by hand.
+  Copying whole files from another commit also brings in their unrelated earlier changes.
