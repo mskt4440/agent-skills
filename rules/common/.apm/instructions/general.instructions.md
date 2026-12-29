@@ -214,11 +214,7 @@ Multi-byte text in natural-language prose (日本語本文, technical terms) is 
 
 ## Rule Citation
 
-- Display every rule applied to each response or tool call, including ambient language, persona, and output-formatting rules.
-  **Why:** the list lets the operator see which rules fired, and notice a missed trigger, at the moment it matters rather than after the damage.
-- Before a tool call, list the applicable rules in the preceding message.
-  For a response-only turn, list them in that response.
-- Before a shell tool call, the citation list must include every rule file whose verb domain (search, find, diff, install, clone, aws, json processing) matches the command.
-  The domain list is exemplary, not exhaustive — any rule that prefers a specific tool or procedure for the command (`rg`/`fd`, package managers, git verbs) counts.
-- Format each citation as `Ref: <file>#<section>` and list all applicable rules.
-- Citations list rule identifiers only; do not narrate the reasoning behind each one.
+- Cite a rule only when it changed what you did, such as stopping, asking for confirmation, declining a step, or using a different method from the one requested.
+  Do not cite rules that always apply, such as language, persona, and output formatting, or a rule you followed without changing course.
+  **Why:** citing every applied rule filled a quarter of the visible text and hid the citations that mattered.
+- Write the citation as `Ref: <file>#<section>` in the message that reports the changed action, without narrating the reasoning.
