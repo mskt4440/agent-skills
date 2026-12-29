@@ -4,7 +4,7 @@ description: >-
   Content and structure norms for documentation that describes a repository's own system or environment — README.md and files under docs/.
   Decides what to leave out (public facts about external services, tools, or libraries; anything the source already shows; items the reader cannot act on), what each item must state, and how sections, tables, and headings are organized.
   Includes a default README section layout centered on prerequisites, deployment, and usage, rules for keeping the README in both English and Japanese, and extra norms for Terraform module READMEs.
-  Use when writing, rewriting, trimming, or reviewing a README or docs/ file in any repository, including writing or updating docs/PRODUCT.md, even when the request only says "update the README", "write a README in Japanese and English", or "document this module".
+  Use when writing, rewriting, trimming, or reviewing a README or docs/ file in any repository, including writing or updating docs/PRODUCT.md or docs/SECURITY.md, even when the request only says "update the README", "write a README in Japanese and English", or "document this module".
   Not for deliverables whose purpose is to convey public information, such as slides, blog posts, or customer-facing material.
 ---
 
@@ -60,8 +60,26 @@ Keep it within one page and cover only these items:
 
 Include a line only when a reader would make a different decision without it.
 Do not use requirement IDs, status fields, or checklists.
-Put everything else where it is maintained: the reason for a design decision in a comment next to the code and in the commit message, usage in the README, and open questions in the task tracker.
+Put everything else where it is maintained: the reason for a design decision in a comment next to the code and in the commit message, a security decision that the code does not show in `docs/SECURITY.md` (see Security doc), usage in the README, and open questions in the task tracker.
 Do not create requirements docs, ADRs, design docs, or a `docs/learnings/` directory for them.
+
+## Security doc
+
+`docs/SECURITY.md` tells an agent or a new contributor which security decisions are already made, so that a planned change does not go against them.
+Do not create it in a public GitHub repository, because GitHub treats a file at that path as [the instructions for reporting a vulnerability](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file); tell the user which decisions are left without a place.
+Cover only these items:
+
+- what must be protected
+- the decisions that a change must keep and the approaches ruled out, with the reason
+- the risks that are accepted, with the reason
+- what is out of scope
+
+Include a line only when the code and its comments do not show it and a reader would make a different decision without it.
+When a reason matters only to someone editing one piece of code, keep it in the comment there, as for any design decision.
+Write it here when a change made elsewhere could go against the decision, or when a ruled-out approach has no code to carry a comment.
+For how a setting works, point to the file that defines it.
+Do not write where a credential is stored or how it is retrieved, because that helps an attacker.
+Link the doc from the README and from the code comments where a decision applies.
 
 ## Structure
 
