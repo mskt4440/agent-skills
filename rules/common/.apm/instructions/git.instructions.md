@@ -16,7 +16,8 @@ description: Git workflow, command, destructive-operation, working-directory, re
   `true` permits direct-to-main work in that repo; any other result requires the standard merge-with-review flow, including personal single-author repos.
   The chezmoi source tree (`~/.local/share/chezmoi`) is exempt by path rather than by this key, and the `managing-chezmoi-dotfiles` skill owns its review and delivery flow.
   **Why:** copying the exempt-repo list into this file created two places to maintain, and the copy silently went stale when the guard renamed its key.
-- Delete a merged remote feature branch only after explicit authorization for that exact branch.
+- After the MR/PR of a branch created for the current work merges, delete that remote branch without asking, following the After merge section of the `managing-git-worktrees` skill.
+  Delete any other remote branch only after explicit authorization for that exact branch.
   Run `git -C <default-checkout> fetch origin`, then `git -C <default-checkout> push origin --delete <branch>`.
   `git-guard` allows the delete only when `origin/<default-branch>` already contains `origin/<branch>`.
 

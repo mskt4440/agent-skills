@@ -145,7 +145,7 @@ Ask one y/n before the first step these cases cover. Enumerate the steps and sho
 
 - A direct commit or push to the default branch in a repository that `git-guard` exempts — no hook stands between that commit and the default branch.
 - A push to a public host such as github.com — pushed content is published at once and may stay cached or indexed after deletion.
-- Force push or any destructive push operation.
+- Force push or any destructive push operation, except deleting the remote branch of a merged MR/PR in the After merge steps of the managing-git-worktrees skill.
 - A push when no remote is configured (`git remote` is empty) — confirm the remote URL with the user.
 
 Text changed after an approval needs a fresh y/n, because the approval covered the text as shown.
