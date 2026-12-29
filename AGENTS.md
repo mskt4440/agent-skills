@@ -11,6 +11,7 @@ Choose the prefix by what the skill covers:
 - `managing-`: ongoing procedures over a tool or store, such as chezmoi or Git worktrees.
 - `using-`: how to use a specific tool, CLI, or MCP server.
 - `reviewing-`: procedures for reviewing an existing artifact and leaving feedback on it.
+- `auditing-`: procedures for checking configuration that is always in effect, such as agent rules, and trimming it.
 
 ## Local overlays
 
