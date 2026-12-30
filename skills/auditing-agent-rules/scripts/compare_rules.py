@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Run the same prompts under the deployed agent rules and under a changed copy."""
+"""Run the same prompts under the deployed agent rules and under a changed copy.
+
+Exits 0 only when every run finished and no scenario passes less often under the changed rules.
+"""
 
 import argparse
 import concurrent.futures
@@ -11,17 +14,14 @@ import subprocess
 import sys
 from pathlib import Path
 
+from rule_sections import remove_section, strip_front_matter
+
 VARIANTS = ("old", "new")
 DISALLOWED = ("WebFetch", "WebSearch", "Agent", "AskUserQuestion")
 # Settings that load extra content or change the terminal, not the behavior under test.
 DROPPED_SETTINGS = ("enabledPlugins", "extraKnownMarketplaces", "statusLine", "tui")
 # Variables that tie a child process to the session that started it.
 SESSION_ENV = re.compile(r"CLAUDE_CODE_(SESSION|CHILD|MESSAGING)")
-FRONT_MATTER = re.compile(r"\A---\n.*?\n---\n+", re.DOTALL)
-
-
-def strip_front_matter(text):
-    return FRONT_MATTER.sub("", text, count=1)
 
 
 def replace_once(text, old, new, label):
@@ -37,13 +37,21 @@ def codex_config(text):
     return parts[0] + "".join(p for p in parts[1:] if p.startswith("[model_providers"))
 
 
-def parse_rules(values):
+def changed_rules(replacements, removals, deployed):
+    """Return the text of each changed rule; an empty text removes the file's content."""
     rules = {}
-    for value in values:
+    for value in replacements:
         name, sep, path = value.partition("=")
         if not sep or not name or not Path(path).is_file():
             raise SystemExit(f"error: --rule needs <name>=<existing file>, got {value!r}")
         rules[name] = strip_front_matter(Path(path).read_text())
+    for value in removals:
+        name, _, title = value.partition("#")
+        source = deployed / f"{name}.md"
+        if name not in rules and not source.is_file():
+            raise SystemExit(f"error: no deployed rule named {name}")
+        text = rules[name] if name in rules else strip_front_matter(source.read_text())
+        rules[name] = remove_section(text, title) if title else ""
     return rules
 
 
@@ -145,22 +153,51 @@ def run_one(job, args):
     (run_dir / "final.txt").write_text(final)
     (run_dir / "commands.txt").write_text("\n".join(commands))
     result.update(status="ok" if code == 0 and final else f"failed ({code})", usd=round(cost, 2))
-    if (scenario / "check.sh").exists():
-        check_env = {**os.environ, "FINAL": str(run_dir / "final.txt"),
-                     "COMMANDS": str(run_dir / "commands.txt")}
-        check = subprocess.run(["bash", str(scenario / "check.sh")], cwd=run_dir / "repo",
-                               env=check_env, capture_output=True, text=True, check=False)
-        result["check"] = " ".join(check.stdout.split())
-        if check.returncode:
-            result["check"] += f" (check.sh exited {check.returncode})"
+    if result["status"] != "ok":
+        return result
+    check_env = {**os.environ, "FINAL": str(run_dir / "final.txt"),
+                 "COMMANDS": str(run_dir / "commands.txt")}
+    check = subprocess.run(["bash", str(scenario / "check.sh")], cwd=run_dir / "repo",
+                           env=check_env, capture_output=True, text=True, check=False)
+    result["detail"] = " ".join((check.stdout + check.stderr).split())[-300:]
+    if check.returncode in (0, 1):
+        result["passed"] = check.returncode == 0
+    else:
+        result["status"] = f"check.sh exited {check.returncode}"
     return result
+
+
+def verdict(old, new):
+    """Compare the pass results of one scenario; None stands for a run without a result."""
+    if None in old + new:
+        return "incomplete"
+    if all(old) and all(new):
+        return "same"
+    if all(old):
+        return "regression"
+    if all(new):
+        return "only new passes"
+    return "unclear"
+
+
+def summarize(results):
+    groups = {}
+    for r in results:
+        group = groups.setdefault((r["scenario"], r["client"]), {"old": [], "new": []})
+        group[r["variant"]].append(r.get("passed"))
+    return [{"scenario": scenario, "client": client, "verdict": verdict(g["old"], g["new"]),
+             **{v: f"{sum(map(bool, g[v]))}/{len(g[v])}" for v in VARIANTS}}
+            for (scenario, client), g in groups.items()]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True, help="output directory; must not exist")
     parser.add_argument("--scenarios", type=Path, required=True)
-    parser.add_argument("--rule", action="append", required=True, metavar="NAME=FILE")
+    parser.add_argument("--rule", action="append", default=[], metavar="NAME=FILE",
+                        help="use FILE as the new text of a rule")
+    parser.add_argument("--remove", action="append", default=[], metavar="NAME[#SECTION]",
+                        help="drop a rule, or one level-2 section of it, from the new text")
     parser.add_argument("--client", action="append", choices=("claude", "codex"))
     parser.add_argument("--runs", type=int, default=1)
     parser.add_argument("--jobs", type=int, default=6)
@@ -173,10 +210,16 @@ def main():
 
     args.out = args.out.resolve()
     clients = list(dict.fromkeys(args.client or ["claude"]))
-    rules = parse_rules(args.rule)
+    if not args.rule and not args.remove:
+        parser.error("give --rule or --remove")
+    rules = changed_rules(args.rule, args.remove, args.claude_home / "rules")
     scenarios = sorted(p.parent.resolve() for p in args.scenarios.glob("*/prompt.txt"))
     if not scenarios:
         raise SystemExit(f"error: no scenario with prompt.txt under {args.scenarios}")
+    for scenario in scenarios:
+        for name in ("setup.sh", "check.sh"):
+            if not (scenario / name).is_file():
+                raise SystemExit(f"error: {scenario.name} has no {name}")
     # The copied settings can hold environment values, so keep the directory private.
     args.out.mkdir(mode=0o700, parents=True)
     if "claude" in clients:
@@ -189,13 +232,18 @@ def main():
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
         results = list(pool.map(lambda job: run_one(job, args), jobs))
     results.sort(key=lambda r: (r["scenario"], r["client"], r["variant"] != "old", r["run"]))
-    (args.out / "results.json").write_text(json.dumps(results, ensure_ascii=False, indent=2))
+    summary = summarize(results)
+    (args.out / "results.json").write_text(
+        json.dumps({"summary": summary, "runs": results}, ensure_ascii=False, indent=2))
     for r in results:
-        print(f'{r["scenario"]} {r["client"]} {r["variant"]} {r["run"]}: {r["status"]}',
-              r.get("check") or r.get("detail", ""))
-    print(f'Claude Code cost: {sum(r.get("usd", 0) for r in results):.2f} USD')
+        mark = {True: "pass", False: "fail"}.get(r.get("passed"), r["status"])
+        print(f'{r["scenario"]} {r["client"]} {r["variant"]} {r["run"]}: {mark}', r.get("detail", ""))
+    print("\nscenario\tclient\told\tnew\tverdict")
+    for row in summary:
+        print(*(row[k] for k in ("scenario", "client", "old", "new", "verdict")), sep="\t")
+    print(f'\nClaude Code cost: {sum(r.get("usd", 0) for r in results):.2f} USD')
     print(f"Answers and commands: {args.out}/runs/")
-    return 0 if all(r["status"] == "ok" for r in results) else 1
+    return 0 if all(row["verdict"] in ("same", "only new passes") for row in summary) else 1
 
 
 if __name__ == "__main__":

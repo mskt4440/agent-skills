@@ -60,6 +60,24 @@ class CompareRulesTest(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 cr.replace_once(text, "x", "y", "a")
 
+    def test_removing_a_section_keeps_the_others(self):
+        rules = self.claude / "rules"
+        (rules / "c.md").write_text("# C\n\n## One\n\n```\n## not a heading\n```\n\n## Two\n\n- x\n")
+        self.assertEqual(cr.changed_rules([], ["c#One"], rules), {"c": "# C\n\n## Two\n\n- x\n"})
+        self.assertEqual(cr.changed_rules([], ["a"], rules), {"a": ""})
+        for missing in ("c#Three", "missing"):
+            with self.assertRaises(SystemExit):
+                cr.changed_rules([], [missing], rules)
+
+    def test_verdicts(self):
+        for old, new, expected in (
+                ([True, True], [True, True], "same"),
+                ([True, True], [True, False], "regression"),
+                ([False, True], [True, True], "only new passes"),
+                ([False, False], [False, False], "unclear"),
+                ([True, True], [True, None], "incomplete")):
+            self.assertEqual(cr.verdict(old, new), expected)
+
     def test_transcripts_of_both_clients(self):
         claude = [json.dumps({"type": "assistant", "message": {"content": [
                       {"type": "tool_use", "name": "Bash", "input": {"command": "rg x"}}]}}),
