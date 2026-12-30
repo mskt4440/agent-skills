@@ -4,12 +4,6 @@ description: Package and CLI tool installation rules
 
 # Package Management
 
-## Principle
-
-<package_install_policy>
-Never install into system/OS-bundled language runtimes (Python, Node.js, Ruby, etc.) — no `pip install`, `npm install -g`, `gem install`, or `--break-system-packages`. Use the project-scoped tools below instead.
-</package_install_policy>
-
 ## Required Approach
 
 - CLI tools: Use installed tools
