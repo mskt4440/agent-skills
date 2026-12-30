@@ -67,7 +67,7 @@ A short rule that adds lines to every reply can cost more than a long one.
 
 Report the sizes, the recorded period, the candidates with file, lines, class, citations, evidence, and expected saving, and what the audit did not cover.
 Recommend one item to start with: stale text first, then the largest saving.
-Ask for approval to rewrite and compare it, with the number of runs and the estimated cost.
+Ask for approval to rewrite and compare it, with the number of runs.
 
 When a scheduled task started the audit, stop after the report. The rewrite spends money and changes how every later session behaves, so it waits for the operator.
 

@@ -71,9 +71,8 @@ python3 scripts/compare_rules.py --out <new-dir> --scenarios <dir> \
 
 The last table gives the passes of each text and a verdict. The exit status is 0 only when no scenario got worse and every run finished.
 
-Start with one run per scenario to find faulty scenarios and to learn the cost of a run.
+Start with one run per scenario to find faulty scenarios.
 Then run at least 2 more for each text, and 3 or more where the first results differ.
-When the total is about to pass the approved estimate, stop and ask the operator.
 
 If a run fails to sign in, report it and let the operator decide.
 The isolated configuration does not include stored logins; do not copy credentials into it.
