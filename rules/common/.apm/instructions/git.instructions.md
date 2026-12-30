@@ -6,20 +6,15 @@ description: Git workflow, command, destructive-operation, working-directory, re
 
 ## Development Workflow
 
-- Create the branch and its worktree before the task's first Edit or Write, not once implementation is already underway.
-  This holds even when the change being made is an edit to the branching rules or the branching skill itself.
-  **Why:** starting file edits straight after plan approval is how commits land on the default branch; a mid-task detour such as an AskUserQuestion is enough to lose the not-yet-done branch step, and the skill appearing in the available list does not make it fire.
+- Create the branch and its worktree before the task's first Edit or Write, even when the task edits the branching rules or skill itself.
+  **Why:** a detour after plan approval is enough to lose a postponed branch step, and the edits then land on the default branch.
 - Use conventional commits for commit messages
-- Direct-to-main permission is NOT enumerated in this file.
-  The `git-guard` per-repo exemption is the single source of truth.
-  Read it before the task's first Edit or Write with `git -C <repo> config --get --type=bool hooks.gitguard.allow-default-branch-edit`.
-  `true` permits direct-to-main work in that repo; any other result requires the standard merge-with-review flow, including personal single-author repos.
-  The chezmoi source tree (`~/.local/share/chezmoi`) is exempt by path rather than by this key, and the `managing-chezmoi-dotfiles` skill owns its review and delivery flow.
-  **Why:** copying the exempt-repo list into this file created two places to maintain, and the copy silently went stale when the guard renamed its key.
-- After the MR/PR of a branch created for the current work merges, delete that remote branch without asking, following the After merge section of the `managing-git-worktrees` skill.
+- Before the first Edit or Write, read whether the repository allows direct work on the default branch: `git -C <repo> config --get --type=bool hooks.gitguard.allow-default-branch-edit`.
+  Only `true` allows it; any other result requires a feature branch and a reviewed merge, also in a personal repository.
+  This setting is the single source of truth, so do not list exempt repositories in a rule.
+  The chezmoi source tree (`~/.local/share/chezmoi`) is exempt by path, and the `managing-chezmoi-dotfiles` skill owns its delivery.
+- After the MR/PR of a branch created for the current work merges, delete that remote branch without asking, as the After merge section of the `managing-git-worktrees` skill describes.
   Delete any other remote branch only after explicit authorization for that exact branch.
-  Run `git -C <default-checkout> fetch origin`, then `git -C <default-checkout> push origin --delete <branch>`.
-  `git-guard` allows the delete only when `origin/<default-branch>` already contains `origin/<branch>`.
 
 ## Commands
 
@@ -41,19 +36,14 @@ Predicting a denial hands back work the agent was able to do, and the prediction
 
 ## Working Directory
 
-- Read-only inspection in a working tree outside CWD MUST use `git -C <path> ...` — never `cd <path> && git ...`.
-  **Why:** the `cd + git` compound triggers a permission prompt every call (Claude Code guards against untrusted hooks in the target directory).
-- Classify the target worktree by resolving its actual path via `git worktree list` and comparing against `$CLAUDE_PROJECT_DIR`.
-  Do NOT infer the path from `wt.basedir` — that config only affects new-worktree placement and does NOT describe where existing worktrees live.
-- For worktrees whose resolved path is INSIDE `$CLAUDE_PROJECT_DIR`, `cd <path>` in its own Bash call is the primary route: the CWD persists, and a plain `git commit` / `git push` from there is judged against the worktree's own branch, so no `-C` is needed.
-  Do NOT `-C`-chain sustained mutations from the current CWD instead of moving there — the prompt keeps showing the source branch and obscures which worktree the mutation landed in.
-- To aim a git command at a working tree other than the current CWD, name it with `git -C <path> <verb> ...`.
-  `git-guard` resolves `-C` and a literal `cd` as the shell does, but denies a ref-advancing verb or push whose target sits behind a shell variable or `--git-dir` / `GIT_DIR`.
-  Naming the target this way is the route the guard's own denial message prescribes, so it is not a governance bypass.
-- For working trees OUTSIDE `$CLAUDE_PROJECT_DIR` (a separate repo checkout, or a worktree whose resolved path escapes the repo root), open a new Claude Code session with CWD = target working tree, or spawn a subagent with CWD = target.
-  `cd` in-session does not move `$CLAUDE_PROJECT_DIR`, and the harness resets CWD after a call whose target is outside it, so continued work from the original session uses the wrong project context.
-  When the session runs inside Rex, open that Claude Code session as a new tab in the current Rex session (`rex window new <name> -c <path>`), not as a new Rex session (`rex new`).
-- Read the target working tree's CLAUDE.md and show the user its branch state before the first mutation regardless of route.
+- Change another repository, or a worktree outside `$CLAUDE_PROJECT_DIR`, from a new session whose working directory is that working tree.
+  Inside Rex, open it as a tab of the current session (`rex window new <name> -c <path>`), not with `rex new`.
+  **Why:** a session loads the `AGENTS.md` and `CLAUDE.md` of the repository it started in, not those of the target, so it misses the target's instructions without noticing.
+- Before the first change in any working tree other than the current one, read its `AGENTS.md` and `CLAUDE.md` and show the user its branch state, whichever route you take.
+- For a worktree inside `$CLAUDE_PROJECT_DIR`, run `cd <path>` as its own Bash call and work from there, so that each commit and push is shown with and judged against the worktree's branch.
+  Take the path from `git worktree list`, not from `wt.basedir`, which only affects new worktrees.
+- Inspect any other working tree with `git -C <path> ...`, never `cd <path> && git ...`, which triggers a permission prompt.
+  Write the path literally, because `git-guard` denies a commit or push whose target sits behind a shell variable, `--git-dir`, or `GIT_DIR`.
 
 ## Repository
 
